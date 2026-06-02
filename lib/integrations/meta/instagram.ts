@@ -61,7 +61,7 @@ class InstagramClient {
       const response = await this.apiRequest<{ data: Array<{ name: string; values: Array<{ value: number }> }> }>(
         `/${this.accountId}/insights`,
         {
-          metric: 'reach,impressions,profile_views,website_clicks,follower_count',
+          metric: 'reach,profile_views,website_clicks,follower_count',
           period
         }
       )
@@ -74,7 +74,7 @@ class InstagramClient {
       return {
         followers: metrics.follower_count || 0,
         reach: metrics.reach || 0,
-        impressions: metrics.impressions || 0,
+        impressions: 0, // removed in Graph API v22.0
         profileViews: metrics.profile_views || 0,
         websiteClicks: metrics.website_clicks || 0
       }

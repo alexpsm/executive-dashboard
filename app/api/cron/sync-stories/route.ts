@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
     const storiesResponse = await axios.get(`${GRAPH_API_URL}/${accountId}/stories`, {
       params: {
         access_token: accessToken,
-        fields: 'id,timestamp,media_type,insights.metric(reach,impressions,replies,exits)'
+        fields: 'id,timestamp,media_type,insights.metric(reach,replies,exits,taps_forward,taps_back)'
       }
     })
 
