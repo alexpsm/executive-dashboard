@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
     const storiesResponse = await axios.get(`${GRAPH_API_URL}/${accountId}/stories`, {
       params: {
         access_token: accessToken,
-        fields: 'id,timestamp,media_type,insights.metric(reach,impressions,replies,exits)'
+        fields: 'id,timestamp,media_type,insights.metric(reach,replies,exits)'
       }
     })
 
@@ -66,14 +66,10 @@ export async function GET(request: NextRequest) {
         // Extract metrics from insights
         const insights = story.insights?.data || []
         const reachMetric = insights.find((m: any) => m.name === 'reach')
-        const impressionsMetric = insights.find((m: any) => m.name === 'impressions')
         const repliesMetric = insights.find((m: any) => m.name === 'replies')
-        const exitsMetric = insights.find((m: any) => m.name === 'exits')
 
         const reach = reachMetric?.values?.[0]?.value ?? reachMetric?.value ?? 0
-        const impressions = impressionsMetric?.values?.[0]?.value ?? impressionsMetric?.value ?? 0
         const replies = repliesMetric?.values?.[0]?.value ?? repliesMetric?.value ?? 0
-        const exits = exitsMetric?.values?.[0]?.value ?? exitsMetric?.value ?? 0
 
         if (reach > 0) {
           const { error } = await supabase
@@ -84,9 +80,7 @@ export async function GET(request: NextRequest) {
               post_type: 'story',
               published_at: story.timestamp,
               reach,
-              views: impressions,
               comments: replies,
-              // Store exits in a JSON field or separate column if needed
             }, { onConflict: 'platform,external_id' })
 
           if (error) {
