@@ -290,5 +290,5 @@ export async function POST(request: NextRequest) {
 
 export async function GET() {
   const url = new URL('http://localhost/api/sync/facebook/daily?days=2')
-  return POST(new Request(url) as any)
+  return POST(new NextRequest(url))
 }
