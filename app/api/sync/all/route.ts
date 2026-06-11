@@ -6,6 +6,9 @@ import { facebookClient } from '@/lib/integrations/meta/facebook'
 import { tiktokClient } from '@/lib/integrations/tiktok/client'
 import { mondayClient } from '@/lib/integrations/monday'
 
+export const dynamic = 'force-dynamic'
+export const maxDuration = 300
+
 interface SyncResult {
   platform: string
   success: boolean
