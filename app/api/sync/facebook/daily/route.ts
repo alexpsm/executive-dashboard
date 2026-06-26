@@ -102,12 +102,7 @@ async function fetchInsightsBatch(
   return { follows, videoViews, impressions }
 }
 
-// Sync daily Facebook metrics for the Analytics section
-// Supports full YTD sync by batching in 90-day chunks
-export async function POST(request: NextRequest) {
-  const searchParams = request.nextUrl.searchParams
-  const daysBack = parseInt(searchParams.get('days') || '30')
-  const fullYTD = searchParams.get('ytd') === 'true' // ?ytd=true for full year
+async function syncFacebookDaily(daysBack: number, fullYTD: boolean) {
 
   const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
@@ -288,7 +283,12 @@ export async function POST(request: NextRequest) {
   }
 }
 
+export async function POST(request: NextRequest) {
+  const daysBack = parseInt(request.nextUrl.searchParams.get('days') || '30')
+  const fullYTD = request.nextUrl.searchParams.get('ytd') === 'true'
+  return syncFacebookDaily(daysBack, fullYTD)
+}
+
 export async function GET() {
-  const url = new URL('http://localhost/api/sync/facebook/daily?days=2')
-  return POST(new Request(url) as any)
+  return syncFacebookDaily(2, false)
 }

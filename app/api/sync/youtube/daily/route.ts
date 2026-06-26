@@ -11,11 +11,7 @@ export const maxDuration = 60
 // USD to GBP conversion rate (YouTube Analytics API returns USD)
 const USD_TO_GBP = 0.79
 
-// Sync daily YouTube metrics for the Analytics section
-// This stores each day's metrics separately (not cumulative)
-export async function POST(request: NextRequest) {
-  const searchParams = request.nextUrl.searchParams
-  const daysBack = parseInt(searchParams.get('days') || '30')
+async function syncYouTubeDaily(daysBack: number) {
 
   const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
@@ -155,7 +151,11 @@ export async function POST(request: NextRequest) {
   }
 }
 
+export async function POST(request: NextRequest) {
+  const daysBack = parseInt(request.nextUrl.searchParams.get('days') || '30')
+  return syncYouTubeDaily(daysBack)
+}
+
 export async function GET() {
-  const url = new URL('http://localhost/api/sync/youtube/daily?days=2')
-  return POST(new Request(url) as any)
+  return syncYouTubeDaily(2)
 }

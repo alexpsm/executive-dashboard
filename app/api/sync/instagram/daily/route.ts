@@ -7,10 +7,7 @@ const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
-// Sync daily Instagram metrics for the Analytics section
-export async function POST(request: NextRequest) {
-  const searchParams = request.nextUrl.searchParams
-  const daysBack = parseInt(searchParams.get('days') || '30')
+async function syncInstagramDaily(daysBack: number) {
 
   const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
@@ -205,7 +202,11 @@ export async function POST(request: NextRequest) {
   }
 }
 
+export async function POST(request: NextRequest) {
+  const daysBack = parseInt(request.nextUrl.searchParams.get('days') || '30')
+  return syncInstagramDaily(daysBack)
+}
+
 export async function GET() {
-  const url = new URL('http://localhost/api/sync/instagram/daily?days=2')
-  return POST(new Request(url) as any)
+  return syncInstagramDaily(2)
 }
